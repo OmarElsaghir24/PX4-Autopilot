@@ -63,6 +63,7 @@
 #include "streams/ATTITUDE_TARGET.hpp"
 #include "streams/AUTOPILOT_VERSION.hpp"
 #include "streams/BATTERY_STATUS.hpp"
+#include "streams/BATTERY_STATUS_DEMO.hpp"
 #include "streams/CAMERA_IMAGE_CAPTURED.hpp"
 #include "streams/CAMERA_TRIGGER.hpp"
 #include "streams/COMMAND_LONG.hpp"
@@ -533,6 +534,9 @@ static const StreamListItem streams_list[] = {
 #if defined(GLOBAL_POSITION_SENSOR_HPP)
 	create_stream_list_item<MavlinkStreamGlobalPositionSensor>(),
 #endif // GLOBAL_POSITION_SENSOR_HPP
+#if defined(BATTERY_STATUS_DEMO_HPP)
+        create_stream_list_item<MavlinkStreamBatteryStatusDemo>(),
+#endif // BATTERY_STATUS_DEMO_HPP
 };
 
 const char *get_stream_name(const uint16_t msg_id)
