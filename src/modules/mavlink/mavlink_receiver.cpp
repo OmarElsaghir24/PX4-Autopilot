@@ -253,6 +253,10 @@ MavlinkReceiver::handle_message(mavlink_message_t *msg)
 		handle_message_logging_ack(msg);
 		break;
 
+        case MAVLINK_MSG_ID_BATTERY_STATUS_DEMO:
+	       handle_message_battery_status_demo(msg);
+	       break;
+
 	case MAVLINK_MSG_ID_PLAY_TUNE:
 		handle_message_play_tune(msg);
 		break;
@@ -453,6 +457,35 @@ MavlinkReceiver::handle_message(mavlink_message_t *msg)
 
 	/* handle packet with parent object */
 	_mavlink.handle_message(msg);
+}
+
+void MavlinkReceiver::handle_message_battery_status_demo(mavlink_message_t *msg)
+{
+	if ((msg->sysid != mavlink_system.sysid) || (msg->compid != mavlink_system.compid)) {
+	     // ignore battery status coming from other systems or from the autopilot itself.
+	     return;
+	}
+
+	// external battery measuremets
+	mavlink_battery_status_t battery_mavlink;
+	mavlink_msg_battery_status_decode(msg, &battery_mavlink);
+
+	if (battery_mavlink.id == UINT8_MAX || battery_mavlink.battery_function == MAV_BATTERY_FUNCTION_PAYLOAD) {
+	     return;
+	}
+
+	battery_status_s battery_status{};
+	battery_status.timestamp = hrt_absolute_time();
+	battery_status.id = battery_mavlink.id + 1;
+
+	battery_status.remaining = (float)battery_mavlink.battery_remaining / 100.0f;
+	battery_status.temperature = (battery_mavlink.temperature == INT16_MAX) ?
+	                NAN : (float)battery_mavlink.temperature / 100.0f;
+	battery_status.connected = true;
+	battery_status.source = battery_status_s::SOURCE_EXTERNAL;
+
+        //publish_battery_status(msg->compid, battery_status);
+	_battery_pub.publish(battery_status);
 }
 
 void MavlinkReceiver::handle_messages_in_gimbal_mode(mavlink_message_t &msg)
